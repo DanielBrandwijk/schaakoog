@@ -1,0 +1,6 @@
+{ "name": "Schaakoog", "short_name": "Schaakoog", "lang": "nl", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#F6F8F7", "theme_color": "#085041", "description": "Oefen schaken met dagelijkse uitdagingen.",
+  "icons": [
+    { "src": "icons/icoon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

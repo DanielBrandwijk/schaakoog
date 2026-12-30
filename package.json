@@ -1,0 +1,1 @@
+{ "name": "schaakoog", "version": "0.1.0", "private": true, "type": "module", "author": "Daniël Brandwijk", "license": "GPL-3.0-or-later", "scripts": { "test": "node --test" } }
