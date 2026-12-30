@@ -26,6 +26,8 @@ export function geldig(s) {
       isObject(p.gedaan) && isObject(p.herhaal) && isObject(p.thema) && Array.isArray(p.dagen) &&
       (p.schat === undefined || (Array.isArray(p.schat) && p.schat.every(a => Array.isArray(a) && typeof a[0] === 'string' &&
         a[1] >= 0 && a[1] <= 100 && ['materiaal', 'koning', 'actief', 'pionnen'].includes(a[2])))) &&
-      (p.tel === undefined || (isObject(p.tel) && Number.isFinite(p.tel.goed) && Number.isFinite(p.tel.totaal)))) &&
+      (p.tel === undefined || (isObject(p.tel) && Number.isFinite(p.tel.goed) && Number.isFinite(p.tel.totaal))) &&
+      (p.mist === undefined || (isObject(p.mist) && isObject(p.mist.stand) && Object.values(p.mist.stand).every(isObject) &&
+        (p.mist.spel === null || (isObject(p.mist.spel) && Array.isArray(p.mist.spel.zetten) && ['w', 'b'].includes(p.mist.spel.kant)))))) &&
     s.profielen.some(p => p.id === s.actief);
 }

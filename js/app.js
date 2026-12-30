@@ -3,6 +3,7 @@ import { Bord } from './bord.js';
 import { THEMAS, themasVan } from './themas.js';
 import * as T from './training.js';
 import { toonInschatten, stop as stopInschatten, dashboard } from './inschatten.js';
+import { toonMistschaak, stop as stopMist, mistStand } from './mistschaak.js';
 import { lees, bewaar, geldig, leegProfiel } from './opslag.js';
 
 const $ = s => document.querySelector(s);
@@ -249,7 +250,7 @@ function toonVoortgang() {
         const r = p.thema[t.tag];
         return `<tr><td>${t.naam}</td><td>${r.goed} van ${r.totaal}</td><td>${Math.round(100 * r.goed / r.totaal)}%</td></tr>`;
       }).join('')}</tbody></table>` : '<p>Maak een paar puzzels, dan zie je hier per thema hoe het gaat.</p>'}
-    </section>` + dashboard(p, stellingPerId);
+    </section>` + dashboard(p, stellingPerId) + mistStand(p);
 }
 
 /* ---------- Instellingen ---------- */
@@ -306,13 +307,14 @@ function toon() {
   const pagina = location.hash.slice(1) || 'oefenen';
   if (beurt) { clearTimeout(beurt.klok); if (pagina !== 'speel') beurt = null; }
   if (pagina !== 'inschatten') stopInschatten();
+  stopMist(); $('#scherm').onchange = null;
   spelerKeuze();
   document.querySelectorAll('nav a').forEach(a => {
     const aan = a.hash.slice(1) === (pagina === 'speel' ? 'oefenen' : pagina);
     if (aan) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('#scherm').className = pagina;
-  ({ speel: toonSpeel, inschatten: () => toonInschatten({ el: $('#scherm'), ik, opslaan, stellingen }), voortgang: toonVoortgang, instellingen: toonInstellingen }[pagina] ?? toonOefenen)();
+  ({ speel: toonSpeel, mistschaak: () => toonMistschaak({ el: $('#scherm'), ik, opslaan }), inschatten: () => toonInschatten({ el: $('#scherm'), ik, opslaan, stellingen }), voortgang: toonVoortgang, instellingen: toonInstellingen }[pagina] ?? toonOefenen)();
 }
 const DOE = {
   dag: () => volgende({ soort: 'dag' }), mix: () => volgende({ soort: 'mix' }), herhaal: () => volgende({ soort: 'herhaal' }),
@@ -337,7 +339,7 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); });
 addEventListener('hashchange', toon);
 // Na middernacht staat er een nieuwe uitdaging klaar.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && puzzels.length && !beurt && !/instellingen|inschatten/.test(location.hash)) toon(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && puzzels.length && !beurt && !/instellingen|inschatten|mistschaak/.test(location.hash)) toon(); });
 
 try {
   const haal = async b => { const r = await fetch(b); if (!r.ok) throw new Error(r.status); return r.json(); };

@@ -105,3 +105,13 @@ legend { padding:0 0 8px; font-weight:600; }
   .keus { padding:4px 8px; font-size:15px; }
   legend { padding-bottom:4px; }
 }
+
+/* Mistschaak */
+.licht.mist { background:#8E9693; color:#fff; } .donker.mist { background:#7C8582; color:#fff; }
+.drie { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+#alleen { display:grid; gap:12px; width:100%; }
+.vak ul { margin:0; padding-left:20px; display:grid; gap:8px; }
+.vangst { display:flex; flex-wrap:wrap; } .vangst img { width:28px; height:28px; margin-right:-6px; }
+.dek { min-height:50vh; align-content:center; justify-items:center; text-align:center; }
+@media (max-width:859px) { nav a { flex:1 1 auto; padding:8px 2px; } }
+@media (min-width:860px) { .dek { grid-column:1/-1; } }

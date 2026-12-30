@@ -39,7 +39,9 @@ export class Bord {
       if (this.fout === v) kl.push('fout');
       if (schaak === v) kl.push('schaak');
       if (doelen.includes(v)) kl.push(st ? 'slaan' : 'doel');
-      const label = v + (st ? `, ${KLEUR[st.color]} ${NAAM[st.type]}` : ', leeg') + (doelen.includes(v) ? ', kan hierheen' : '');
+      const mist = !!this.chess.mist?.(v);
+      if (mist) kl.push('mist');
+      const label = v + (mist ? ', mist' : st ? `, ${KLEUR[st.color]} ${NAAM[st.type]}` : ', leeg') + (doelen.includes(v) ? ', kan hierheen' : '');
       stukjes.push(`<button type="button" class="${kl.join(' ')}" data-v="${v}" aria-label="${label}" tabindex="${(focus ? focus === v : r === 7 && k === 0) ? 0 : -1}">` +
         (st ? `<img src="stukken/${st.color}${st.type.toUpperCase()}.svg" alt="" draggable="false">` : '') +
         (k === 0 ? `<span class="rij">${rij}</span>` : '') + (r === 7 ? `<span class="kolom">${LETTERS[kol]}</span>` : '') + '</button>');

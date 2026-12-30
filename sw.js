@@ -1,6 +1,7 @@
-const VERSIE = 'schaakoog-v3';
+const VERSIE = 'schaakoog-v4';
 const stukken = [...'wb'].flatMap(k => [...'KQRBNP'].map(s => `stukken/${k}${s}.svg`));
 const BESTANDEN = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'LICENSE', 'js/app.js', 'js/bord.js', 'js/themas.js', 'js/training.js', 'js/opslag.js', 'js/schatten.js', 'js/inschatten.js', 'js/motor.js',
+  'js/mist.js', 'js/mist-computer.js', 'js/mist-werker.js', 'js/mistschaak.js',
   'vendor/chess.js', 'vendor/chess.js-LICENSE.txt', 'data/puzzels.json', 'data/stellingen.json',
   'vendor/stockfish/stockfish-19-lite-single.js', 'vendor/stockfish/stockfish-19-lite-single.wasm', 'vendor/stockfish/Copying.txt', 'icons/icoon.svg', 'icons/icoon-192.png', 'icons/icoon-512.png', ...stukken];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSIE)
