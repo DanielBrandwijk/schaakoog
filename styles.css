@@ -74,3 +74,34 @@ th { font-size:14px; color:var(--grijs); font-weight:600; }
   .bord { width:min(calc(100dvh - 120px),calc(100vw - 420px),720px); max-width:none; }
   #melding { bottom:24px; }
 }
+
+/* Wie staat er beter? */
+.schuif,fieldset { width:100%; }
+.schuif output { display:block; text-align:center; font-size:22px; font-weight:700; color:var(--diep); }
+.schuif input { width:100%; padding:0; border:0; accent-color:var(--diep); }
+.uiteinden { display:flex; justify-content:space-between; font-size:14px; color:var(--grijs); }
+fieldset { border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+legend { padding:0 0 8px; font-weight:600; }
+.keus { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border:1px solid var(--lijn); border-radius:8px; cursor:pointer; }
+.keus input { min-height:0; width:18px; height:18px; margin:0; accent-color:var(--diep); }
+.keus:has(:checked) { background:var(--licht); border-color:var(--diep); }
+.regel { display:flex; align-items:center; gap:8px; }
+.balk { position:relative; width:100%; height:24px; background:var(--inkt); border:1px solid var(--inkt); border-radius:4px; }
+.balk .wit { height:100%; background:#fff; border-radius:3px 0 0 3px; }
+.balk i { position:absolute; top:-6px; bottom:-6px; width:6px; margin-left:-3px; background:var(--blauw); border:1px solid #fff; border-radius:3px; }
+.voortzetting { display:flex; flex-wrap:wrap; gap:4px; }
+.voortzetting button { padding:8px; border-color:transparent; font-weight:600; }
+.voortzetting [aria-current] { background:var(--licht); border-color:var(--diep); }
+.telling { display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%; }
+.waarden { display:flex; flex-wrap:wrap; gap:4px 12px; }
+.waarden span { display:flex; align-items:center; font-weight:700; } .waarden img { width:36px; }
+.vraagkop { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 12px; width:100%; }
+@media (max-width:859px) {
+  .inschatten .tafel,.inschatten .vak { gap:8px; }
+  .inschatten { padding-top:8px; }
+  .inschatten .vak { padding:12px; }
+  .inschatten h1 { font-size:18px; }
+  .inschatten .uiteinden { margin-top:-8px; }
+  .keus { padding:4px 8px; font-size:15px; }
+  legend { padding-bottom:4px; }
+}

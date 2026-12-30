@@ -2,6 +2,7 @@ import { Chess } from '../vendor/chess.js';
 import { Bord } from './bord.js';
 import { THEMAS, themasVan } from './themas.js';
 import * as T from './training.js';
+import { toonInschatten, stop as stopInschatten, dashboard } from './inschatten.js';
 import { lees, bewaar, geldig, leegProfiel } from './opslag.js';
 
 const $ = s => document.querySelector(s);
@@ -9,6 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nl = san => san.replace(/[NBRQ]/g, c => ({ N: 'P', B: 'L', R: 'T', Q: 'D' })[c]);
 const KANT = { w: 'Wit', b: 'Zwart' };
 
+let stellingen = [], stellingPerId = new Map();
 let staat = lees(), puzzels = [], perId = new Map(), beurt = null, melding = null;
 const ik = () => staat.profielen.find(p => p.id === staat.actief);
 const kind = () => ik().soort === 'kind';
@@ -247,7 +249,7 @@ function toonVoortgang() {
         const r = p.thema[t.tag];
         return `<tr><td>${t.naam}</td><td>${r.goed} van ${r.totaal}</td><td>${Math.round(100 * r.goed / r.totaal)}%</td></tr>`;
       }).join('')}</tbody></table>` : '<p>Maak een paar puzzels, dan zie je hier per thema hoe het gaat.</p>'}
-    </section>`;
+    </section>` + dashboard(p, stellingPerId);
 }
 
 /* ---------- Instellingen ---------- */
@@ -273,7 +275,7 @@ function toonInstellingen() {
     <section class="vak">
       <h2>Over Schaakoog</h2>
       <p>Eigenaar: Daniël Brandwijk. Vrije software onder de <a href="LICENSE">GPL-3.0</a>.</p>
-      <p class="klein">Puzzels: <a href="https://database.lichess.org/">Lichess-database</a> (CC0). Spelregels: <a href="vendor/chess.js-LICENSE.txt">chess.js</a> (BSD). Stukken: Colin M.L. Burnett (GPL).</p>
+      <p class="klein">Puzzels en stellingen: <a href="https://database.lichess.org/">Lichess-database</a> (CC0). Schaakcomputer: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPL-3.0). Spelregels: <a href="vendor/chess.js-LICENSE.txt">chess.js</a> (BSD). Stukken: Colin M.L. Burnett (GPL).</p>
     </section>`;
 }
 function wijzigSpeler(form) {
@@ -303,13 +305,14 @@ function spelerKeuze() {
 function toon() {
   const pagina = location.hash.slice(1) || 'oefenen';
   if (beurt) { clearTimeout(beurt.klok); if (pagina !== 'speel') beurt = null; }
+  if (pagina !== 'inschatten') stopInschatten();
   spelerKeuze();
   document.querySelectorAll('nav a').forEach(a => {
     const aan = a.hash.slice(1) === (pagina === 'speel' ? 'oefenen' : pagina);
     if (aan) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('#scherm').className = pagina;
-  ({ speel: toonSpeel, voortgang: toonVoortgang, instellingen: toonInstellingen }[pagina] ?? toonOefenen)();
+  ({ speel: toonSpeel, inschatten: () => toonInschatten({ el: $('#scherm'), ik, opslaan, stellingen }), voortgang: toonVoortgang, instellingen: toonInstellingen }[pagina] ?? toonOefenen)();
 }
 const DOE = {
   dag: () => volgende({ soort: 'dag' }), mix: () => volgende({ soort: 'mix' }), herhaal: () => volgende({ soort: 'herhaal' }),
@@ -334,17 +337,17 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); });
 addEventListener('hashchange', toon);
 // Na middernacht staat er een nieuwe uitdaging klaar.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && puzzels.length && !beurt && !location.hash.includes('instellingen')) toon(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && puzzels.length && !beurt && !/instellingen|inschatten/.test(location.hash)) toon(); });
 
 try {
-  const r = await fetch('data/puzzels.json');
-  if (!r.ok) throw new Error(r.status);
-  puzzels = await r.json();
+  const haal = async b => { const r = await fetch(b); if (!r.ok) throw new Error(r.status); return r.json(); };
+  [puzzels, stellingen] = await Promise.all([haal('data/puzzels.json'), haal('data/stellingen.json')]);
+  stellingPerId = new Map(stellingen.map(s => [s[0], s]));
   perId = new Map(puzzels.map(p => [p[0], p]));
   toon();
 } catch (fout) {
   console.error(fout);
-  $('#scherm').innerHTML = '<section class="vak"><h1>De puzzels laden niet</h1><p>Maak één keer verbinding met internet en open de app opnieuw.</p></section>';
+  $('#scherm').innerHTML = '<section class="vak"><h1>De app laadt niet goed</h1><p>Maak één keer verbinding met internet en open de app opnieuw.</p></section>';
 }
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
