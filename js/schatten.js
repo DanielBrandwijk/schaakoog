@@ -29,6 +29,26 @@ export function kenmerken(fen) {
 }
 export const groep = kans => (kans >= 45 && kans <= 55 ? 'gelijk' : kans >= 25 && kans <= 75 ? 'beter' : 'gewonnen');
 
+// Makkelijk: rustig, en het materiaal wijst de goede kant op. Geeft 'w', 'b', 'gelijk' of null.
+export function makkelijk([, fen, waarde, , scherp]) {
+  if (scherp) return null;
+  const m = materiaal(fen).verschil, kans = winstkans(waarde), g = groep(kans);
+  if (m === 0) return g === 'gelijk' ? 'gelijk' : null;
+  return g !== 'gelijk' && (m > 0) === (kans > 50) ? (m > 0 ? 'w' : 'b') : null;
+}
+export const SOORTEN = [['makkelijk', 'Makkelijk'], ['rustig', 'Rustig'], ['scherp', 'Scherp'], ['alles', 'Alles']];
+export function kiesStelling(stellingen, soort, gedaan, vorige, toeval = Math.random) {
+  const pak = l => {
+    const nieuw = l.filter(x => !gedaan.has(x[0])), bron = nieuw.length ? nieuw : l.filter(x => x[0] !== vorige);
+    return bron[Math.floor(toeval() * bron.length)];
+  };
+  if (soort === 'makkelijk') { // wit beter, zwart beter en gelijk komen even vaak voor
+    const wil = ['w', 'b', 'gelijk'][Math.floor(toeval() * 3)];
+    return pak(stellingen.filter(x => makkelijk(x) === wil));
+  }
+  return pak(stellingen.filter(x => soort === 'alles' || !!x[4] === (soort === 'scherp')));
+}
+
 // antwoorden: [id, schatting, reden]; stellingen: Map van id naar [id, fen, waarde, zetten, scherp]
 export function overzicht(antwoorden, stellingen) {
   const rijen = antwoorden.filter(a => stellingen.has(a[0])).map(([id, schatting, reden]) => {

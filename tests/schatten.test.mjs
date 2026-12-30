@@ -75,3 +75,17 @@ test('oude kopie zonder schattingen blijft geldig, foute schattingen niet', () =
   assert.ok(geldig(k({}))); assert.ok(geldig(k({ schat: [['a', 50, 'koning']] })));
   assert.ok(!geldig(k({ schat: [['a', '<b>', 'koning']] }))); assert.ok(!geldig(k({ schat: 'x' })));
 });
+test('makkelijk: materiaal wijst de goede kant op, en alle drie de uitslagen komen voor', () => {
+  const tel = { w: 0, b: 0, gelijk: 0 };
+  for (const s of st) { const m = S.makkelijk(s); if (!m) continue;
+    tel[m]++; const v = S.materiaal(s[1]).verschil;
+    assert.ok(!s[4]); assert.equal(Math.sign(v), { w: 1, b: -1, gelijk: 0 }[m]); if (v) assert.equal(Math.sign(s[2]), Math.sign(v)); }
+  console.log(tel);
+  for (const k in tel) assert.ok(tel[k] >= 100, k + tel[k]);
+  for (const [t, w] of [[0.1, 'w'], [0.5, 'b'], [0.9, 'gelijk']]) { let n = 0; assert.equal(S.makkelijk(S.kiesStelling(st, 'makkelijk', new Set(), null, () => (n++ ? 0.5 : t))), w); }
+});
+test('gemaakte stellingen komen pas terug als alles op is', () => {
+  const twee = st.filter(s => !s[4]).slice(0, 2);
+  assert.equal(S.kiesStelling(twee, 'rustig', new Set([twee[0][0]]), null)[0], twee[1][0]);
+  assert.equal(S.kiesStelling(twee, 'rustig', new Set(twee.map(s => s[0])), twee[1][0])[0], twee[0][0]);
+});

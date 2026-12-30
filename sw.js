@@ -1,4 +1,4 @@
-const VERSIE = 'schaakoog-v2';
+const VERSIE = 'schaakoog-v3';
 const stukken = [...'wb'].flatMap(k => [...'KQRBNP'].map(s => `stukken/${k}${s}.svg`));
 const BESTANDEN = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'LICENSE', 'js/app.js', 'js/bord.js', 'js/themas.js', 'js/training.js', 'js/opslag.js', 'js/schatten.js', 'js/inschatten.js', 'js/motor.js',
   'vendor/chess.js', 'vendor/chess.js-LICENSE.txt', 'data/puzzels.json', 'data/stellingen.json',

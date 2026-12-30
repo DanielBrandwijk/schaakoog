@@ -23,14 +23,12 @@ function kies() {
   let s;
   if (kind) s = S.kiesTelling(app.stellingen, vorige);
   else {
-    const soort = p.schatSoort ?? 'rustig', gedaan = new Set((p.schat ?? []).map(a => a[0]));
-    const mag = app.stellingen.filter(x => soort === 'alles' || !!x[4] === (soort === 'scherp'));
-    const nieuw = mag.filter(x => !gedaan.has(x[0])), bron = nieuw.length ? nieuw : mag.filter(x => x[0] !== vorige);
-    s = bron[Math.floor(Math.random() * bron.length)];
+    s = S.kiesStelling(app.stellingen, soortVan(p), new Set((p.schat ?? []).map(a => a[0])), vorige);
   }
   nu = { s, speler: p.id, kind, schatting: 50, reden: null, klaar: false, stap: 0, proef: null };
   teken();
 }
+const soortVan = p => (S.SOORTEN.some(([k]) => k === p.schatSoort) ? p.schatSoort : 'makkelijk');
 const beginKant = () => nu.s[1].split(' ')[1];
 
 function teken() {
@@ -52,7 +50,7 @@ const paneel = html => { const e = app.el.querySelector('#paneel'); e.innerHTML 
 /* ---------- Schatten ---------- */
 const schatTekst = x => (x === 50 ? 'Gelijk' : x > 50 ? `Wit ${x}%` : `Zwart ${100 - x}%`);
 function vraag() {
-  const soort = app.ik().schatSoort ?? 'rustig';
+  const soort = soortVan(app.ik());
   const e = paneel(`
     <div class="vraagkop"><h1>Wie staat er beter?</h1><p>${KANT[beginKant()]} is aan zet</p></div>
     <div class="schuif"><output id="stand">${schatTekst(nu.schatting)}</output>
@@ -61,7 +59,7 @@ function vraag() {
     <fieldset><legend>Belangrijkste reden</legend>${S.REDENEN.map(([k, n]) =>
       `<label class="keus"><input type="radio" name="reden" value="${k}" ${nu.reden === k ? 'checked' : ''}>${n}</label>`).join('')}</fieldset>
     <button type="button" class="hoofd" id="kijk" ${nu.reden ? '' : 'disabled'}>Bekijk de uitslag</button>
-    <label class="klein regel">Stellingen <select id="soort">${[['rustig', 'Rustig'], ['scherp', 'Scherp'], ['alles', 'Allebei']].map(([k, n]) => `<option value="${k}" ${k === soort ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`);
+    <label class="klein regel">Stellingen <select id="soort">${S.SOORTEN.map(([k, n]) => `<option value="${k}" ${k === soort ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`);
   e.querySelector('#schatting').oninput = ev => {
     nu.schatting = +ev.target.value; const t = schatTekst(nu.schatting);
     e.querySelector('#stand').textContent = t; ev.target.setAttribute('aria-valuetext', t);
@@ -158,5 +156,5 @@ export function dashboard(p, perId) {
     <dl><dt>Stellingen</dt><dd>${o.aantal}</dd><dt>Gemiddelde score</dt><dd>${Math.round(o.score)}</dd><dt>Score als je altijd "gelijk" kiest</dt><dd>${Math.round(o.altijd50)}</dd></dl>
     ${o.groepen.length ? `<table><thead><tr><th>Soort stelling</th><th>Aantal</th><th>Gemiddeld ernaast</th></tr></thead><tbody>${o.groepen.map(g =>
       `<tr><td>${g.naam}</td><td>${g.aantal}</td><td>${Math.round(g.ernaast)}</td></tr>`).join('')}</tbody></table>
-    <p class="klein">Een soort verschijnt vanaf 5 stellingen. Opening: minstens 13 van de 14 grote stukken. Eindspel: hooguit 6. Rustig: geen schaak, geen slagzet als beste zet en geen enkele zet die er ver bovenuit steekt.</p>` : ''}</section>`;
+    <p class="klein">Een soort verschijnt vanaf 5 stellingen. Opening: minstens 13 van de 14 grote stukken. Eindspel: hooguit 6. Makkelijk: de kant met meer materiaal staat ook beter. Rustig: geen schaak, geen slagzet als beste zet en geen enkele zet die er ver bovenuit steekt.</p>` : ''}</section>`;
 }
