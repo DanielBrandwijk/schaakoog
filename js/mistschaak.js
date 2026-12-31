@@ -7,6 +7,7 @@ const KANT = { w: 'Wit', b: 'Zwart' }, ANDER = { w: 'b', b: 'w' };
 const STUK = { p: 'pion', n: 'paard', b: 'loper', r: 'toren', q: 'dame', k: 'koning' };
 const HET = { n: 'het' };
 let app = null, bord = null, werker = null, vraagNr = 0, vers = true, kijk = null, zeker = false, klok = 0;
+let blik = null; // tijdens het spel: de stand waar je naar terugkijkt, of null voor nu
 
 const data = () => (app.ik().mist ??= { spel: null, stand: {} });
 const partij = spel => (spel ? M.speelNa(spel.zetten) : null);
@@ -24,7 +25,7 @@ export function toonMistschaak(context) {
   teken();
 }
 function teken() {
-  clearTimeout(klok);
+  clearTimeout(klok); blik = null;
   const spel = data().spel;
   if (!spel) return start();
   const r = partij(spel), eind = klaarMet(spel, r);
@@ -33,6 +34,7 @@ function teken() {
   bord = new Bord(app.el.querySelector('#bord'), { opZet: zetVanMij });
   if (eind) return na(r, eind);
   speel(r);
+  if (spel.modus === 'computer' && r.standen.at(-1).wit !== (spel.kant === 'w')) computer(spel, r);
 }
 
 /* ---------- Nieuw spel ---------- */
@@ -51,7 +53,7 @@ function start() {
       <li>Je wint door de koning te slaan. Schaak wordt niet gemeld, dus let zelf op.</li>
       <li>Je koning mag op een aangevallen veld komen, ook bij de rokade.</li>
       <li>Kan een pion niet vooruit? Dan staat er iets voor.</li>
-      <li>Een zet terugnemen kan niet, want dan heb je al in de mist gekeken.</li></ul></section>`;
+      <li>Met Vorige zet kijk je terug naar wat je eerder zag. Een zet terugnemen kan niet.</li></ul></section>`;
   app.el.onchange = e => { if (e.target.name === 'modus') app.el.querySelector('#alleen').hidden = e.target.value === 'samen'; };
   app.el.querySelector('#begin').onclick = () => {
     const w = n => app.el.querySelector(`[name=${n}]:checked`).value;
@@ -75,7 +77,9 @@ function speel(r) {
   const spel = data().spel, s = r.standen.at(-1), beurt = s.wit ? 'w' : 'b';
   const samen = spel.modus === 'samen';
   const ik = !samen ? spel.kant : spel.fase === 'klaar' ? ANDER[beurt] : beurt;
-  const mag = beurt === ik, zicht = new M.MistBord(s, ik);
+  const mag = beurt === ik, nu = r.standen.length - 1;
+  if (blik !== null) return terugblik(r, ik, nu);
+  const zicht = new M.MistBord(s, ik);
   const laatste = s.zet ? [s.zet.van, s.zet.naar].map(M.naam).filter(v => !zicht.mist(v)) : [];
   bord.zet(zicht, { kant: ik, vrij: mag, laatste });
   // Alleen wat deze speler zelf weet: het eigen verlies en de eigen vangst.
@@ -88,14 +92,38 @@ function speel(r) {
     <h1 aria-live="polite">${samen ? (mag ? `${KANT[ik]} is aan zet` : 'Je zet is gedaan') : mag ? `Jij bent aan zet met ${KANT[ik].toLowerCase()}` : 'De computer denkt na'}</h1>
     ${weg ? `<p class="fout">Je bent ${HET[weg.geslagen.toLowerCase()] ?? 'de'} ${STUK[weg.geslagen.toLowerCase()]} op ${M.naam(weg.op)} kwijt.</p>` : ''}
     <dl>${rij('Geslagen', mijn)}${rij('Verloren', kwijt)}</dl>
+    ${stappen(nu, nu)}
     <div class="knoppen">${samen && !mag ? '<button type="button" class="hoofd" id="door">Beurt doorgeven</button>'
       : zeker ? '<button type="button" id="weg">Ja, ik geef op</button><button type="button" id="blijf">Verder spelen</button>'
         : mag ? '<button type="button" id="opgeven">Opgeven</button>' : ''}</div>`);
   const op = (id, f) => { const k = e.querySelector(id); if (k) k.onclick = f; };
+  stapKnoppen(e, r, nu, nu);
   op('#door', () => { spel.fase = 'dek'; app.opslaan(); teken(); });
   op('#opgeven', () => { zeker = true; speel(r); }); op('#blijf', () => { zeker = false; speel(r); });
   op('#weg', () => { zeker = false; spel.opgegeven = beurt; eindig(); });
-  if (!samen && !mag) computer(spel, r);
+}
+// Terugkijken tijdens het spel: alleen wat deze speler toen zelf zag, dus er lekt niets uit de mist.
+const stappen = (n, laatste) => (laatste ? `<div class="knoppen"><button type="button" id="terug" ${n ? '' : 'disabled'}>Vorige zet</button><button type="button" id="vooruit" ${n < laatste ? '' : 'disabled'}>Volgende zet</button></div>` : '');
+function stapKnoppen(e, r, n, laatste) {
+  const ga = (id, naar) => {
+    const k = e.querySelector(id);
+    if (k) k.onclick = () => {
+      zeker = false; blik = naar >= laatste ? null : naar; speel(r);
+      const zelfde = app.el.querySelector(id), ander = app.el.querySelector(id === '#terug' ? '#vooruit' : '#terug');
+      (zelfde && !zelfde.disabled ? zelfde : ander)?.focus({ preventScroll: true });
+    };
+  };
+  ga('#terug', n - 1); ga('#vooruit', n + 1);
+}
+function terugblik(r, ik, laatste) {
+  const s = r.standen[blik], zicht = new M.MistBord(s, ik);
+  bord.zet(zicht, { kant: ik, vrij: false, laatste: s.zet ? [s.zet.van, s.zet.naar].map(M.naam).filter(v => !zicht.mist(v)) : [] });
+  const wie = !s.zet ? 'Het begin van het spel.' : s.wit === (ik === 'w') ? 'Na de zet van de tegenstander.' : 'Na jouw zet.';
+  const e = paneel(`<p class="klein">Zet ${blik} van ${laatste}</p><h1>Je kijkt terug</h1><p>${wie} Je ziet wat je toen zag.</p>
+    ${stappen(blik, laatste)}
+    <button type="button" class="hoofd" id="nu">Terug naar nu</button>`);
+  stapKnoppen(e, r, blik, laatste);
+  e.querySelector('#nu').onclick = () => { blik = null; speel(r); };
 }
 function zetVanMij(uci) {
   const spel = data().spel;
